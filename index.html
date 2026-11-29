@@ -27,7 +27,8 @@ button{padding:12px;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
 .price{font-size:21px;font-weight:bold}
 .product button{width:100%;margin-top:7px}
 .watch-item{background:#17141e;padding:14px;border-radius:10px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.watch-item button{flex-shrink:0}
+.watch-actions{display:flex;gap:7px;flex-shrink:0}
+.watch-actions button{padding:10px;font-size:12px}
 footer{text-align:center;padding:35px;color:#77717f}
 .modal{display:none;position:fixed;inset:0;background:#0c0b10;padding:22px 17px;overflow:auto}
 .modal.active{display:block}
@@ -36,7 +37,12 @@ footer{text-align:center;padding:35px;color:#77717f}
 .back{background:#292333;color:white}
 .chart{width:100%}
 #addProduct{width:100%;margin-top:10px}
-@media(max-width:420px){.products{grid-template-columns:1fr}}
+@media(max-width:420px){
+.products{grid-template-columns:1fr}
+.watch-item{align-items:flex-start;flex-direction:column}
+.watch-actions{width:100%}
+.watch-actions button{flex:1}
+}
 </style>
 </head>
 <body>
@@ -118,9 +124,14 @@ return value===null?fallback:value;
 let customProducts=load("pp_custom",[]);
 let watchlist=load("pp_watchlist",[]);
 let alerts=load("pp_alerts",{});
+let priceOverrides=load("pp_prices",{});
 let selected=null;
 
-const allProducts=()=>[...demoProducts,...customProducts];
+const allProducts=()=>[...demoProducts,...customProducts].map(p=>({
+...p,
+price:priceOverrides[p.id]??p.price
+}));
+
 const products=document.getElementById("products");
 const watchArea=document.getElementById("watchlist");
 const details=document.getElementById("details");
@@ -130,7 +141,12 @@ try{
 localStorage.setItem("pp_custom",JSON.stringify(customProducts));
 localStorage.setItem("pp_watchlist",JSON.stringify(watchlist));
 localStorage.setItem("pp_alerts",JSON.stringify(alerts));
+localStorage.setItem("pp_prices",JSON.stringify(priceOverrides));
 }catch(e){console.log("Could not save data",e)}
+}
+
+function getProduct(id){
+return allProducts().find(p=>p.id===id);
 }
 
 function render(){
@@ -169,12 +185,43 @@ products.appendChild(card);
 });
 
 watchArea.innerHTML="";
-watchlist.forEach(p=>{
+
+watchlist.forEach(savedProduct=>{
+const p=getProduct(savedProduct.id)||savedProduct;
+
 const item=document.createElement("div");
 item.className="watch-item";
 
 const label=document.createElement("span");
-label.textContent=p.name+" · "+(alerts[p.id]?"Target €"+Number(alerts[p.id]).toFixed(2):"No target");
+label.textContent=p.name+" · €"+Number(p.price).toFixed(2)+
+(alerts[p.id]?" · Target €"+Number(alerts[p.id]).toFixed(2):" · No target");
+
+const actions=document.createElement("div");
+actions.className="watch-actions";
+
+const edit=document.createElement("button");
+edit.className="primary";
+edit.textContent="Edit price";
+edit.onclick=()=>{
+const answer=prompt("Enter the new price in euros:",p.price);
+if(answer===null)return;
+
+const newPrice=Number(answer.replace(",","."));
+
+if(!Number.isFinite(newPrice)||newPrice<=0){
+alert("Please enter a valid price.");
+return;
+}
+
+priceOverrides[p.id]=newPrice;
+save();
+render();
+
+if(selected&&selected.id===p.id){
+selected=getProduct(p.id);
+document.getElementById("detailPrice").textContent="€"+newPrice.toFixed(2);
+}
+};
 
 const remove=document.createElement("button");
 remove.className="secondary";
@@ -186,7 +233,8 @@ save();
 render();
 };
 
-item.append(label,remove);
+actions.append(edit,remove);
+item.append(label,actions);
 watchArea.appendChild(item);
 });
 
@@ -197,11 +245,11 @@ document.getElementById("alertCount").textContent=Object.keys(alerts).length;
 }
 
 function openDetails(p){
-selected=p;
-document.getElementById("detailName").textContent=p.name;
-document.getElementById("detailPrice").textContent="€"+Number(p.price).toFixed(2);
-document.getElementById("detailLink").href=p.url;
-document.getElementById("targetPrice").value=alerts[p.id]||"";
+selected=getProduct(p.id)||p;
+document.getElementById("detailName").textContent=selected.name;
+document.getElementById("detailPrice").textContent="€"+Number(selected.price).toFixed(2);
+document.getElementById("detailLink").href=selected.url;
+document.getElementById("targetPrice").value=alerts[selected.id]||"";
 document.getElementById("targetMessage").textContent="";
 details.classList.add("active");
 }
