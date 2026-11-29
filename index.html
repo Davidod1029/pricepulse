@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PricePulse</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0b10;color:#f5f2fa;font-family:Arial,sans-serif}
+header{padding:22px 18px;border-bottom:1px solid #292432}
+.logo{font-size:22px;font-weight:bold}
+.logo span{color:#ad82ff}
+main{max-width:700px;margin:auto;padding:24px 17px}
+.eyebrow{color:#ad82ff;font-size:11px;letter-spacing:2px}
+h1{font-size:35px}
+h1 span{color:#ad82ff}
+.muted{color:#96909f;font-size:13px}
+input{width:100%;padding:14px;background:#17141e;border:1px solid #342d40;border-radius:10px;color:white;margin:10px 0}
+.stats,.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat,.product{background:#17141e;border:1px solid #292432;border-radius:13px;padding:16px}
+.stat p{font-size:10px;color:#96909f}
+.section{margin-top:30px}
+.price{font-size:21px;font-weight:bold}
+button{padding:12px;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
+.primary{background:#a879ff;color:#160e20}
+.secondary{background:#292333;color:white}
+.product button{width:100%;margin-top:7px}
+.watch-item{background:#17141e;padding:14px;border-radius:10px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+.modal{display:none;position:fixed;inset:0;background:#0c0b10;padding:22px 17px;overflow:auto}
+.modal.active{display:block}
+.detail-card{background:#17141e;padding:17px;border-radius:13px;margin:18px auto;max-width:650px}
+.modal>*{max-width:650px;margin-left:auto;margin-right:auto}
+.back{background:#292333;color:white}
+.chart{width:100%}
+footer{text-align:center;padding:35px;color:#77717f}
+@media(max-width:420px){.products{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo"><span>ϟ</span> PricePulse</div></header>
+<main>
+<p class="eyebrow">YOUR PRICE DASHBOARD</p>
+<h1>Track prices.<br><span>Save money.</span></h1>
+<p class="muted">Keep an eye on products you want.</p>
+
+<div class="stats">
+<div class="stat"><p>WATCHLIST</p><h2 id="watchCount">0</h2></div>
+<div class="stat"><p>PRICE ALERTS</p><h2 id="alertCount">0</h2></div>
+</div>
+
+<div class="section">
+<h2>Discover products</h2>
+<input id="search" placeholder="Search products...">
+<div id="products" class="products"></div>
+</div>
+
+<div class="section">
+<h2>Your watchlist</h2>
+<div id="watchlist"><p class="muted">No saved products yet.</p></div>
+</div>
+<footer>PricePulse <span style="color:#ad82ff">ϟ</span></footer>
+</main>
+
+<div class="modal" id="details">
+<button class="back" id="backButton">← Back</button>
+<p class="eyebrow">PRODUCT DETAILS</p>
+<h1 id="detailName"></h1>
+<div class="detail-card">
+<p class="muted">CURRENT PRICE</p>
+<h2 id="detailPrice"></h2>
+</div>
+<div class="detail-card">
+<h3>Price history</h3>
+<svg viewBox="0 0 320 130" class="chart">
+<path d="M5 20 H315 M5 60 H315 M5 100 H315" stroke="#383344" fill="none"/>
+<path d="M5 30 L55 50 L105 40 L155 75 L205 65 L255 95 L315 110" stroke="#a879ff" stroke-width="3" fill="none"/>
+</svg>
+<p class="muted">Example price history only</p>
+</div>
+<div class="detail-card">
+<h3>Set target price</h3>
+<input id="targetPrice" type="number" placeholder="Target price (€)">
+<button class="primary" id="saveTarget">Set target</button>
+<p id="targetMessage" class="muted"></p>
+</div>
+</div>
+
+<script>
+const demoProducts=[
+{id:1,name:"Samsung Galaxy S23+",price:499},
+{id:2,name:"PlayStation 5",price:449},
+{id:3,name:"Samsung Galaxy Watch",price:249},
+{id:4,name:"Nintendo Switch",price:299}
+];
+
+function load(key,fallback){
+try{return JSON.parse(localStorage.getItem(key))||fallback}
+catch{return fallback}
+}
+
+let watchlist=load("pp_watchlist",[]);
+let alerts=load("pp_alerts",{});
+let selected=null;
+
+const products=document.getElementById("products");
+const watchArea=document.getElementById("watchlist");
+const details=document.getElementById("details");
+
+function save(){
+try{
+localStorage.setItem("pp_watchlist",JSON.stringify(watchlist));
+localStorage.setItem("pp_alerts",JSON.stringify(alerts));
+}catch(e){console.log(e)}
+}
+
+function render(){
+products.innerHTML="";
+demoProducts.filter(p=>p.name.toLowerCase().includes(document.getElementById("search").value.toLowerCase())).forEach(p=>{
+const card=document.createElement("div");
+card.className="product";
+const name=document.createElement("h3");
+name.textContent=p.name;
+const price=document.createElement("p");
+price.className="price";
+price.textContent="€"+p.price.toFixed(2);
+const view=document.createElement("button");
+view.className="primary";
+view.textContent="View details";
+view.onclick=()=>openDetails(p);
+const add=document.createElement("button");
+add.className="secondary";
+add.textContent=watchlist.some(x=>x.id===p.id)?"Added":"+ Watch";
+add.onclick=()=>{
+if(!watchlist.some(x=>x.id===p.id))watchlist.push(p);
+save();
+render();
+};
+card.append(name,price,view,add);
+products.appendChild(card);
+});
+
+watchArea.innerHTML="";
+watchlist.forEach(p=>{
+const item=document.createElement("div");
+item.className="watch-item";
+const label=document.createElement("span");
+label.textContent=p.name+" · "+(alerts[p.id]?"Target €"+alerts[p.id]:"No target");
+const remove=document.createElement("button");
+remove.className="secondary";
+remove.textContent="Remove";
+remove.onclick=()=>{
+watchlist=watchlist.filter(x=>x.id!==p.id);
+delete alerts[p.id];
+save();
+render();
+};
+item.append(label,remove);
+watchArea.appendChild(item);
+});
+if(!watchlist.length)watchArea.innerHTML='<p class="muted">No saved products yet.</p>';
+document.getElementById("watchCount").textContent=watchlist.length;
+document.getElementById("alertCount").textContent=Object.keys(alerts).length;
+}
+
+function openDetails(p){
+selected=p;
+document.getElementById("detailName").textContent=p.name;
+document.getElementById("detailPrice").textContent="€"+p.price.toFixed(2);
+document.getElementById("targetPrice").value=alerts[p.id]||"";
+document.getElementById("targetMessage").textContent="";
+details.classList.add("active");
+}
+
+document.getElementById("backButton").onclick=()=>details.classList.remove("active");
+document.getElementById("saveTarget").onclick=()=>{
+const value=Number(document.getElementById("targetPrice").value);
+if(!value||value<=0){
+document.getElementById("targetMessage").textContent="Enter a valid price";
+return;
+}
+if(!watchlist.some(x=>x.id===selected.id))watchlist.push(selected);
+alerts[selected.id]=value;
+save();
+render();
+document.getElementById("targetMessage").textContent="Target saved!";
+};
+document.getElementById("search").oninput=render;
+render();
+</script>
+</body>
+</html>
