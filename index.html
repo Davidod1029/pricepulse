@@ -5,72 +5,223 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PricePulse</title>
+
 <style>
-:root{--bg:#09090f;--panel:#13131e;--panel2:#1a1928;--purple:#9565ff;--purple2:#7040d8;--text:#f4f1ff;--muted:#9994aa;--border:#292638;--red:#ff667d;--green:#64dba0}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:22px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:23px;font-weight:800;letter-spacing:-1px}.logo span{color:var(--purple)}
-.bolt{color:var(--purple);font-size:25px;margin-right:5px}
-main{width:min(100%,850px);margin:auto;padding:20px 16px 50px}
-h1{font-size:27px;margin:12px 0 7px}h2{font-size:19px;margin:0 0 14px}
-.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 22px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:17px;margin:15px 0}
-input{width:100%;padding:13px 14px;border:1px solid var(--border);background:#0d0d16;color:white;border-radius:10px;font-size:15px;margin:6px 0 11px;outline:none}
-input:focus{border-color:var(--purple)}
-button{border:0;border-radius:10px;background:var(--purple);color:white;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer}
-button:active{transform:scale(.98)}
-button.secondary{background:var(--panel2);border:1px solid var(--border)}
-button.danger{background:#48202c;color:#ff9baa}
-button:disabled{opacity:.55;cursor:wait}
-.full{width:100%}
-.row{display:flex;gap:9px;align-items:center}
-.row input{min-width:0;flex:1}
-.product{padding:14px 0;border-bottom:1px solid var(--border)}
-.product:last-child{border-bottom:0}
-.product-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.product-name{font-weight:700;overflow-wrap:anywhere}
-.price{font-weight:800;font-size:19px;color:var(--purple);white-space:nowrap}
-.small{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
-.actions button{padding:9px 11px;font-size:12px}
-.notice{font-size:13px;color:var(--muted);line-height:1.5;margin-top:12px}
-.status{padding:12px;border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.5;margin-top:12px;overflow-wrap:anywhere}
-.status.error{color:#ff9baa;border:1px solid #63303c}
-.status.success{color:var(--green)}
-.empty{color:var(--muted);font-size:13px;padding:10px 0}
-.result{padding:13px 0;border-bottom:1px solid var(--border)}
-.result:last-child{border:0}
-a{color:#b69aff}
-.tag{font-size:10px;color:#c5afff;background:#2a2042;border-radius:20px;padding:4px 8px;display:inline-block;margin-bottom:8px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+:root {
+  --bg:#09090f;
+  --panel:#13131e;
+  --panel2:#1a1928;
+  --purple:#9565ff;
+  --text:#f4f1ff;
+  --muted:#9994aa;
+  --border:#292638;
+  --red:#ff667d;
+  --green:#64dba0;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header {
+  padding:22px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.logo {
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:-1px;
+}
+
+.logo span {color:var(--purple)}
+.bolt {color:var(--purple);font-size:25px;margin-right:5px}
+
+main {
+  width:min(100%,850px);
+  margin:auto;
+  padding:20px 16px 50px;
+}
+
+h1 {font-size:27px;margin:12px 0 7px}
+h2 {font-size:19px;margin:0 0 14px}
+
+.sub {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+  margin:0 0 22px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:17px;
+  margin:15px 0;
+}
+
+input {
+  width:100%;
+  padding:13px 14px;
+  border:1px solid var(--border);
+  background:#0d0d16;
+  color:white;
+  border-radius:10px;
+  font-size:15px;
+  margin:6px 0 11px;
+  outline:none;
+}
+
+input:focus {border-color:var(--purple)}
+
+button {
+  border:0;
+  border-radius:10px;
+  background:var(--purple);
+  color:white;
+  padding:12px 16px;
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+}
+
+button:active {transform:scale(.98)}
+button.secondary {background:var(--panel2);border:1px solid var(--border)}
+button.danger {background:#48202c;color:#ff9baa}
+button:disabled {opacity:.55;cursor:wait}
+.full {width:100%}
+
+.product {
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.product:last-child {border-bottom:0}
+
+.product-top {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:flex-start;
+}
+
+.product-name {
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+
+.price {
+  font-weight:800;
+  font-size:19px;
+  color:var(--purple);
+  white-space:nowrap;
+}
+
+.small {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:5px;
+  overflow-wrap:anywhere;
+}
+
+.actions {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:11px;
+}
+
+.actions button {padding:9px 11px;font-size:12px}
+
+.notice {
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.5;
+  margin-top:12px;
+}
+
+.status {
+  padding:12px;
+  border-radius:10px;
+  background:var(--panel2);
+  font-size:13px;
+  line-height:1.5;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+
+.status.error {color:#ff9baa;border:1px solid #63303c}
+.status.success {color:var(--green)}
+.empty {color:var(--muted);font-size:13px;padding:10px 0}
+.result {padding:13px 0;border-bottom:1px solid var(--border)}
+.result:last-child {border:0}
+a {color:#b69aff}
+.tag {
+  font-size:10px;
+  color:#c5afff;
+  background:#2a2042;
+  border-radius:20px;
+  padding:4px 8px;
+  display:inline-block;
+  margin-bottom:8px;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:25px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="logo"><span class="bolt">ϟ</span>Price<span>Pulse</span></div>
   <span class="tag">BETA</span>
 </header>
 
 <main>
+
   <h1>Track prices. Save money.</h1>
   <p class="sub">Keep an eye on products and see when their prices change.</p>
 
   <section class="card">
     <h2>Find real shop prices</h2>
     <p class="sub">Search for a product to look for available shop results.</p>
+
     <input id="searchInput" placeholder="Search a product e.g. Samsung Galaxy S25">
-    <button class="full" id="searchButton" onclick="searchProducts()">Search products</button>
+
+    <button class="full" id="searchButton" onclick="searchProducts()">
+      Search products
+    </button>
+
     <div id="searchStatus"></div>
     <div id="searchResults"></div>
-    <p class="notice">Live search depends on the external price-data service. Results and prices may not always be available.</p>
+
+    <p class="notice">
+      Live search depends on the external price-data service.
+      Results and prices may not always be available.
+    </p>
   </section>
 
   <section class="card">
     <h2>Add a product manually</h2>
+
     <input id="productName" placeholder="Product name">
     <input id="productUrl" placeholder="Shop link (optional)">
     <input id="productPrice" type="number" min="0" step="0.01" placeholder="Current price in €">
+
     <button class="full" onclick="addProduct()">Add to watchlist</button>
     <div id="addStatus"></div>
   </section>
@@ -82,16 +233,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 
   <section class="card">
     <h2>How PricePulse works</h2>
-    <p class="sub">Add products to your watchlist and update their prices as you find them. Automatic price tracking and alerts are not active yet.</p>
+    <p class="sub">
+      Add products to your watchlist and update their prices as you find them.
+      Automatic price tracking and alerts are not active yet.
+    </p>
   </section>
+
 </main>
 
 <footer>PricePulse · Made to help you find better prices</footer>
 
 <script>
+
 const WORKER_URL = "https://pricepulse-api.zadoevdavid09.workers.dev";
 
 let products = [];
+
 try {
   products = JSON.parse(localStorage.getItem("pricepulse_products") || "[]");
   if (!Array.isArray(products)) products = [];
@@ -103,10 +260,6 @@ function saveProducts() {
   localStorage.setItem("pricepulse_products", JSON.stringify(products));
 }
 
-function safeText(value) {
-  return String(value ?? "");
-}
-
 function showStatus(id, message, type = "") {
   const element = document.getElementById(id);
   element.className = "status " + type;
@@ -115,8 +268,12 @@ function showStatus(id, message, type = "") {
 
 function money(value) {
   const number = Number(value);
+
   return Number.isFinite(number)
-    ? new Intl.NumberFormat("en-BE", {style:"currency",currency:"EUR"}).format(number)
+    ? new Intl.NumberFormat("en-BE", {
+        style:"currency",
+        currency:"EUR"
+      }).format(number)
     : "Price unavailable";
 }
 
@@ -130,22 +287,27 @@ function addProduct() {
     showStatus("addStatus", "Please enter a product name.", "error");
     return;
   }
+
   if (priceText === "" || !Number.isFinite(price) || price < 0) {
     showStatus("addStatus", "Please enter a valid price.", "error");
     return;
   }
+
   if (url && !/^https?:\/\//i.test(url)) {
     showStatus("addStatus", "The shop link must start with https:// or http://", "error");
     return;
   }
 
   products.push({
-    id: Date.now() + Math.random(),
+    id:Date.now() + Math.random(),
     name,
     url,
     price,
-    target: null,
-    history: [{price, date: new Date().toISOString()}]
+    target:null,
+    history:[{
+      price,
+      date:new Date().toISOString()
+    }]
   });
 
   saveProducts();
@@ -154,18 +316,19 @@ function addProduct() {
   document.getElementById("productName").value = "";
   document.getElementById("productUrl").value = "";
   document.getElementById("productPrice").value = "";
+
   showStatus("addStatus", "Product added to your watchlist.", "success");
 }
 
 function renderWatchlist() {
   const container = document.getElementById("watchlist");
+  container.innerHTML = "";
 
   if (!products.length) {
-    container.innerHTML = '<div class="empty">Your watchlist is empty. Add your first product above.</div>';
+    container.innerHTML =
+      '<div class="empty">Your watchlist is empty. Add your first product above.</div>';
     return;
   }
-
-  container.innerHTML = "";
 
   products.forEach(product => {
     const item = document.createElement("div");
@@ -175,6 +338,7 @@ function renderWatchlist() {
     top.className = "product-top";
 
     const details = document.createElement("div");
+
     const name = document.createElement("div");
     name.className = "product-name";
     name.textContent = product.name;
@@ -218,11 +382,13 @@ function renderWatchlist() {
     if (product.url) {
       const link = document.createElement("div");
       link.className = "small";
+
       const anchor = document.createElement("a");
       anchor.href = product.url;
       anchor.target = "_blank";
       anchor.rel = "noopener noreferrer";
       anchor.textContent = "Open shop page";
+
       link.append(anchor);
       item.append(link);
     }
@@ -239,6 +405,7 @@ function updatePrice(id) {
   if (answer === null) return;
 
   const price = Number(answer);
+
   if (answer.trim() === "" || !Number.isFinite(price) || price < 0) {
     alert("Please enter a valid price.");
     return;
@@ -246,7 +413,12 @@ function updatePrice(id) {
 
   product.price = price;
   product.history = product.history || [];
-  product.history.push({price, date: new Date().toISOString()});
+
+  product.history.push({
+    price,
+    date:new Date().toISOString()
+  });
+
   saveProducts();
   renderWatchlist();
 }
@@ -259,6 +431,7 @@ function setTarget(id) {
   if (answer === null) return;
 
   const target = Number(answer);
+
   if (answer.trim() === "" || !Number.isFinite(target) || target < 0) {
     alert("Please enter a valid target price.");
     return;
@@ -271,7 +444,9 @@ function setTarget(id) {
 
 function removeProduct(id) {
   if (!confirm("Remove this product from your watchlist?")) return;
+
   products = products.filter(p => p.id !== id);
+
   saveProducts();
   renderWatchlist();
 }
@@ -280,44 +455,56 @@ function extractError(data, fallback) {
   if (typeof data === "string") return data;
   if (!data || typeof data !== "object") return fallback;
 
-  const candidates = [
-    data.message,
-    data.error,
-    data.detail,
-    data.description,
-    data.errors?.[0]?.message,
-    data.error?.message
-  ];
+  if (typeof data.message === "string") return data.message;
+  if (typeof data.error === "string") return data.error;
 
-  for (const candidate of candidates) {
-    if (typeof candidate === "string" && candidate.trim()) return candidate;
-    if (candidate && typeof candidate === "object") {
-      if (typeof candidate.message === "string") return candidate.message;
-      if (typeof candidate.code === "string") return candidate.code;
-    }
+  if (data.error && typeof data.error.message === "string") {
+    return data.error.message;
   }
 
   if (data.code) return "API error code: " + data.code;
+
+  if (data.result && typeof data.result === "object") {
+    return extractError(data.result, fallback);
+  }
+
   return fallback;
 }
 
-function findProductArray(data) {
-  if (Array.isArray(data)) return data;
-  if (!data || typeof data !== "object") return [];
+/* Handles the Worker response wrapper and nested API results. */
+function findProductArray(data, depth = 0) {
+  if (depth > 8 || data == null) return [];
 
-  const possible = [
-    data.products,
-    data.results,
-    data.data,
-    data.items,
-    data.offers
+  if (Array.isArray(data)) {
+    if (data.length && data.every(item => item && typeof item === "object")) {
+      return data;
+    }
+    return [];
+  }
+
+  if (typeof data !== "object") return [];
+
+  const preferredKeys = [
+    "result",
+    "products",
+    "results",
+    "data",
+    "items",
+    "offers",
+    "response"
   ];
 
-  for (const value of possible) {
-    if (Array.isArray(value)) return value;
+  for (const key of preferredKeys) {
+    if (data[key] !== undefined) {
+      const found = findProductArray(data[key], depth + 1);
+      if (found.length) return found;
+    }
+  }
+
+  for (const value of Object.values(data)) {
     if (value && typeof value === "object") {
-      const nested = findProductArray(value);
-      if (nested.length) return nested;
+      const found = findProductArray(value, depth + 1);
+      if (found.length) return found;
     }
   }
 
@@ -335,19 +522,34 @@ function getProductPrice(product) {
 
   for (const value of possible) {
     const number = Number(value);
-    if (value !== null && value !== undefined && value !== "" && Number.isFinite(number) && number >= 0) {
+
+    if (
+      value !== null &&
+      value !== undefined &&
+      value !== "" &&
+      Number.isFinite(number) &&
+      number >= 0
+    ) {
       return number;
     }
   }
+
   return null;
 }
 
 function getProductName(product) {
-  return product.title || product.name || product.product_name || "Unnamed product";
+  return product.title ||
+         product.name ||
+         product.product_name ||
+         "Unnamed product";
 }
 
 function getProductUrl(product) {
-  return product.url || product.link || product.product_url || product.product_link || "";
+  return product.url ||
+         product.link ||
+         product.product_url ||
+         product.product_link ||
+         "";
 }
 
 async function searchProducts() {
@@ -364,40 +566,65 @@ async function searchProducts() {
 
   button.disabled = true;
   button.textContent = "Searching...";
+
   showStatus("searchStatus", "Searching for products...", "");
 
   try {
     const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({query})
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({query})
     });
 
     const responseText = await response.text();
+
     let data;
 
     try {
       data = JSON.parse(responseText);
     } catch {
-      throw new Error("The server returned an unreadable response. HTTP " + response.status);
+      throw new Error(
+        "The server returned an unreadable response. HTTP " + response.status
+      );
     }
 
     if (!response.ok) {
-      throw new Error(extractError(data, "Search failed. HTTP " + response.status));
+      throw new Error(
+        extractError(data, "Search failed. HTTP " + response.status)
+      );
     }
 
-    if (data && (data.error || data.errors)) {
-      throw new Error(extractError(data, "The price service returned an error."));
+    if (data && data.ok === false) {
+      throw new Error(
+        extractError(data.result, "The price service returned an error.")
+      );
+    }
+
+    if (data && data.error) {
+      throw new Error(
+        extractError(data, "The Worker returned an error.")
+      );
     }
 
     const rows = findProductArray(data);
 
     if (!rows.length) {
-      showStatus("searchStatus", "The request worked, but no products were found in the response. The API response format may need adjusting.", "error");
+      showStatus(
+        "searchStatus",
+        "The API responded, but we couldn't identify its product list. We need to check the actual response format.",
+        "error"
+      );
+
       return;
     }
 
-    showStatus("searchStatus", "Search completed. Check the results below.", "success");
+    showStatus(
+      "searchStatus",
+      "Search completed. Check the results below.",
+      "success"
+    );
 
     rows.slice(0, 10).forEach(product => {
       const result = document.createElement("div");
@@ -409,14 +636,23 @@ async function searchProducts() {
 
       const price = document.createElement("div");
       price.className = "price";
+
       const productPrice = getProductPrice(product);
-      price.textContent = productPrice === null ? "Price unavailable" : money(productPrice);
+
+      price.textContent = productPrice === null
+        ? "Price unavailable"
+        : money(productPrice);
 
       result.append(name, price);
 
       const shop = document.createElement("div");
       shop.className = "small";
-      shop.textContent = product.shop || product.merchant || product.store || "";
+      shop.textContent =
+        product.shop ||
+        product.merchant ||
+        product.store ||
+        "";
+
       result.append(shop);
 
       const actions = document.createElement("div");
@@ -424,6 +660,7 @@ async function searchProducts() {
 
       const add = document.createElement("button");
       add.textContent = "Add to watchlist";
+
       add.onclick = () => {
         if (productPrice === null) {
           alert("This result does not include a usable price. Add it manually instead.");
@@ -431,16 +668,20 @@ async function searchProducts() {
         }
 
         products.push({
-          id: Date.now() + Math.random(),
-          name: getProductName(product),
-          url: getProductUrl(product),
-          price: productPrice,
-          target: null,
-          history: [{price: productPrice, date: new Date().toISOString()}]
+          id:Date.now() + Math.random(),
+          name:getProductName(product),
+          url:getProductUrl(product),
+          price:productPrice,
+          target:null,
+          history:[{
+            price:productPrice,
+            date:new Date().toISOString()
+          }]
         });
 
         saveProducts();
         renderWatchlist();
+
         add.textContent = "Added";
         add.disabled = true;
       };
@@ -448,12 +689,15 @@ async function searchProducts() {
       actions.append(add);
 
       const url = getProductUrl(product);
+
       if (url && /^https?:\/\//i.test(url)) {
         const link = document.createElement("a");
+
         link.href = url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "Open shop";
+
         actions.append(link);
       }
 
@@ -466,7 +710,12 @@ async function searchProducts() {
       ? error.message
       : String(error);
 
-    showStatus("searchStatus", "Search error: " + message, "error");
+    showStatus(
+      "searchStatus",
+      "Search error: " + message,
+      "error"
+    );
+
   } finally {
     button.disabled = false;
     button.textContent = "Search products";
@@ -478,6 +727,7 @@ document.getElementById("searchInput").addEventListener("keydown", event => {
 });
 
 renderWatchlist();
+
 </script>
 </body>
 </html>
