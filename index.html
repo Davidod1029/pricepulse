@@ -18,6 +18,7 @@ h1 span{color:#ad82ff}
 .muted{color:#96909f;font-size:13px;line-height:1.5}
 input{width:100%;padding:14px;background:#17141e;border:1px solid #342d40;border-radius:10px;color:white;margin:8px 0}
 button{padding:12px;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
 .primary{background:#a879ff;color:#160e20}
 .secondary{background:#292333;color:white}
 .stats,.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -29,6 +30,10 @@ button{padding:12px;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
 .watch-item{background:#17141e;padding:14px;border-radius:10px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .watch-actions{display:flex;gap:7px;flex-shrink:0}
 .watch-actions button{padding:10px;font-size:12px}
+.live-result{background:#17141e;border:1px solid #292432;border-radius:13px;padding:15px;margin:10px 0}
+.live-result h3{margin-top:0}
+.live-result button{width:100%;margin-top:8px}
+.shop{color:#ad82ff;font-size:13px}
 footer{text-align:center;padding:35px;color:#77717f}
 .modal{display:none;position:fixed;inset:0;background:#0c0b10;padding:22px 17px;overflow:auto}
 .modal.active{display:block}
@@ -47,6 +52,7 @@ footer{text-align:center;padding:35px;color:#77717f}
 </head>
 <body>
 <header><div class="logo"><span>ϟ</span> PricePulse</div></header>
+
 <main>
 <p class="eyebrow">YOUR PRICE DASHBOARD</p>
 <h1>Track prices.<br><span>Save money.</span></h1>
@@ -55,6 +61,18 @@ footer{text-align:center;padding:35px;color:#77717f}
 <div class="stats">
 <div class="stat"><p>WATCHLIST</p><h2 id="watchCount">0</h2></div>
 <div class="stat"><p>PRICE ALERTS</p><h2 id="alertCount">0</h2></div>
+</div>
+
+<div class="section">
+<h2>Find real shop prices</h2>
+<div class="panel">
+<p class="muted">Search Belgian shops for products and compare prices.</p>
+<input id="liveSearch" placeholder="Search e.g. Samsung Galaxy S24">
+<button class="primary" id="liveSearchButton">Search prices</button>
+<p class="muted">Each successful search uses 2 API credits.</p>
+<p id="liveMessage" class="muted"></p>
+<div id="liveResults"></div>
+</div>
 </div>
 
 <div class="section">
@@ -78,6 +96,7 @@ footer{text-align:center;padding:35px;color:#77717f}
 <h2>Your watchlist</h2>
 <div id="watchlist"><p class="muted">No saved products yet.</p></div>
 </div>
+
 <footer>PricePulse <span style="color:#ad82ff">ϟ</span></footer>
 </main>
 
@@ -85,11 +104,13 @@ footer{text-align:center;padding:35px;color:#77717f}
 <button class="back" id="backButton">← Back</button>
 <p class="eyebrow">PRODUCT DETAILS</p>
 <h1 id="detailName"></h1>
+
 <div class="detail-card">
 <p class="muted">CURRENT PRICE</p>
 <h2 id="detailPrice"></h2>
 <a id="detailLink" target="_blank" rel="noopener noreferrer" style="color:#bd9aff">Open shop page</a>
 </div>
+
 <div class="detail-card">
 <h3>Price history</h3>
 <svg viewBox="0 0 320 130" class="chart">
@@ -98,6 +119,7 @@ footer{text-align:center;padding:35px;color:#77717f}
 </svg>
 <p class="muted">Example graph only. Real history is not available yet.</p>
 </div>
+
 <div class="detail-card">
 <h3>Set target price</h3>
 <input id="targetPrice" type="number" min="0.01" step="0.01" placeholder="Target price (€)">
@@ -107,6 +129,8 @@ footer{text-align:center;padding:35px;color:#77717f}
 </div>
 
 <script>
+const WORKER_URL="https://pricepulse-api.zadoevdavid09.workers.dev";
+
 const demoProducts=[
 {id:1,name:"Samsung Galaxy S23+",price:499,url:"https://www.samsung.com/"},
 {id:2,name:"PlayStation 5",price:449,url:"https://www.playstation.com/"},
@@ -149,6 +173,17 @@ function getProduct(id){
 return allProducts().find(p=>p.id===id);
 }
 
+function addToWatchlist(p){
+if(!customProducts.some(x=>x.id===p.id)){
+customProducts.push(p);
+}
+if(!watchlist.some(x=>x.id===p.id)){
+watchlist.push(p);
+}
+save();
+render();
+}
+
 function render(){
 products.innerHTML="";
 const query=document.getElementById("search").value.toLowerCase();
@@ -172,13 +207,7 @@ view.onclick=()=>openDetails(p);
 const add=document.createElement("button");
 add.className="secondary";
 add.textContent=watchlist.some(x=>x.id===p.id)?"Added":"+ Watch";
-add.onclick=()=>{
-if(!watchlist.some(x=>x.id===p.id)){
-watchlist.push(p);
-save();
-render();
-}
-};
+add.onclick=()=>addToWatchlist(p);
 
 card.append(name,price,view,add);
 products.appendChild(card);
@@ -207,7 +236,6 @@ const answer=prompt("Enter the new price in euros:",p.price);
 if(answer===null)return;
 
 const newPrice=Number(answer.replace(",","."));
-
 if(!Number.isFinite(newPrice)||newPrice<=0){
 alert("Please enter a valid price.");
 return;
@@ -238,7 +266,9 @@ item.append(label,actions);
 watchArea.appendChild(item);
 });
 
-if(!watchlist.length)watchArea.innerHTML='<p class="muted">No saved products yet.</p>';
+if(!watchlist.length){
+watchArea.innerHTML='<p class="muted">No saved products yet.</p>';
+}
 
 document.getElementById("watchCount").textContent=watchlist.length;
 document.getElementById("alertCount").textContent=Object.keys(alerts).length;
@@ -286,10 +316,119 @@ message.textContent="Product added to your watchlist!";
 render();
 };
 
-document.getElementById("backButton").onclick=()=>details.classList.remove("active");
+document.getElementById("liveSearchButton").onclick=async()=>{
+const query=document.getElementById("liveSearch").value.trim();
+const message=document.getElementById("liveMessage");
+const results=document.getElementById("liveResults");
+const button=document.getElementById("liveSearchButton");
+
+results.innerHTML="";
+
+if(!query){
+message.textContent="Enter a product name first.";
+return;
+}
+
+button.disabled=true;
+message.textContent="Searching Belgian shops...";
+
+try{
+const response=await fetch(WORKER_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({query})
+});
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.error||"The search failed.");
+}
+
+if(result.ok===false||result.error){
+throw new Error(result.error?.message||"ReefAPI returned an error.");
+}
+
+const data=result.data||result;
+const rows=Array.isArray(data)?data:(data.products||data.results||[]);
+
+if(!rows.length){
+message.textContent="No matching products found. Try another search.";
+return;
+}
+
+message.textContent="Found "+rows.length+" results from Belgian shops.";
+
+rows.forEach(p=>{
+const name=p.title||p.name||"Unknown product";
+const price=Number(
+p.lowest_total_price??p.lowest_effective_price??p.lowest_price??p.price
+);
+const shop=p.lowest_price_shop||p.cheapest_offers?.[0]?.shop_name||"Belgian shop";
+const url=p.url||"https://www.kieskeurig.be/";
+const id="reef-"+(p.product_id||p.id||name);
+
+const card=document.createElement("div");
+card.className="live-result";
+
+const title=document.createElement("h3");
+title.textContent=name;
+
+const priceText=document.createElement("p");
+priceText.className="price";
+priceText.textContent=Number.isFinite(price)&&price>0
+?"€"+price.toFixed(2)
+:"Price unavailable";
+
+const shopText=document.createElement("p");
+shopText.className="shop";
+shopText.textContent="Lowest listed shop: "+shop;
+
+const link=document.createElement("a");
+link.href=url;
+link.target="_blank";
+link.rel="noopener noreferrer";
+link.textContent="View product";
+link.style.color="#bd9aff";
+
+const add=document.createElement("button");
+add.className="primary";
+add.textContent="Add to watchlist";
+add.onclick=()=>{
+if(!Number.isFinite(price)||price<=0){
+alert("This result has no usable price.");
+return;
+}
+
+addToWatchlist({
+id,
+name,
+price,
+url
+});
+
+add.textContent="Added!";
+add.disabled=true;
+};
+
+card.append(title,priceText,shopText,link,add);
+results.appendChild(card);
+});
+
+}catch(error){
+message.textContent="Search error: "+error.message;
+}finally{
+button.disabled=false;
+}
+};
+
+document.getElementById("backButton").onclick=()=>{
+details.classList.remove("active");
+};
 
 document.getElementById("saveTarget").onclick=()=>{
 if(!selected)return;
+
 const value=Number(document.getElementById("targetPrice").value);
 
 if(!value||value<=0){
@@ -297,7 +436,10 @@ document.getElementById("targetMessage").textContent="Enter a valid price.";
 return;
 }
 
-if(!watchlist.some(x=>x.id===selected.id))watchlist.push(selected);
+if(!watchlist.some(x=>x.id===selected.id)){
+watchlist.push(selected);
+}
+
 alerts[selected.id]=value;
 save();
 render();
